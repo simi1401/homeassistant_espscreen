@@ -3583,6 +3583,9 @@
         },
         "model_title": "Which version do you have?",
         "model_lead": "The {name} comes in {n} versions. They look alike, but each needs its own software. The back of the board says which one you have.",
+        "model_lead_board": {
+          "sensecapd1": "The {name} comes in {n} versions with different display panels. They look the same, but each needs its own software. Not sure? Start with the GX version. If the colours are wrong or the picture flickers afterwards, you most likely have the DX panel."
+        },
         "choice_lead": "Boards sold under this name differ in a part. Most people can keep what is chosen.",
         "model_usual": "The most common one. Not sure? Pick this one.",
         "name_title": "What is this screen called?",

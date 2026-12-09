@@ -4076,6 +4076,9 @@
         },
         "model_title": "Quelle version avez-vous ?",
         "model_lead": "Le {name} existe en {n} versions. Elles se ressemblent, mais chacune a besoin de son propre logiciel. L'arrière de la carte indique celle que vous avez.",
+        "model_lead_board": {
+          "sensecapd1": "Le {name} existe en {n} versions avec des dalles d'écran différentes. Elles sont identiques de l'extérieur, mais chacune a besoin de son propre logiciel. Pas sûr ? Commencez par la version GX. Si ensuite les couleurs sont fausses ou l'image scintille, vous avez très probablement la dalle DX."
+        },
         "choice_lead": "Les cartes vendues sous ce nom diffèrent par un composant. La plupart des gens peuvent garder le choix proposé.",
         "model_usual": "La plus répandue. Vous hésitez ? Choisissez celle-ci.",
         "name_title": "Comment s'appelle cet écran ?",

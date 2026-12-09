@@ -4,6 +4,7 @@ reads it, the editor's table of kinds beside the app's, the chips' firmware in t
 docs/SECOND_CHIP.md) and the numbers of the chips' frame types wherever they are written."""
 import importlib.util
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -176,8 +177,12 @@ class TheCatalog(unittest.TestCase):
                     self.assertIn(key, english[step['id']], (board, step['id']))
                 self.assertIn(step['kind'], english['kinds'])
                 if board_steps.KINDS[step['kind']]['seen']:
+                    # In the board file, or in a hardware file it includes that boards of one family share
+                    # (packages/hardware/sensecap-indicator.yaml for the SenseCAP Indicator's GX and DX panels).
                     file = ROOT / 'packages/boards' / catalog[board]['file']
-                    self.assertRegex(file.read_text(), rf'HELLO_BOARD_STEPS:.*steps\["{step["id"]}"\]', board)
+                    texts = [file.read_text()]
+                    texts += [(file.parent / name).read_text() for name in re.findall(r'!include (\.\./hardware/\S+\.yaml)', texts[0])]
+                    self.assertRegex('\n'.join(texts), rf'HELLO_BOARD_STEPS:.*steps\["{step["id"]}"\]', board)
         self.assertGreater(found, 0)
         self.assertIn('{ ${HELLO_BOARD_STEPS} }', (ROOT / 'packages/core.yaml').read_text())
 

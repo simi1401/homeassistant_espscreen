@@ -140,6 +140,24 @@ describe("New screen, one question a step", () => {
     expect(profile().board).toBe("jc8012p4a1");
   });
 
+  it("offers the SenseCAP Indicator's GX and DX panels as two versions, in the family's own words", async () => {
+    const { view, profile } = await open();
+    await choose(view, "sensecapd1");
+    await next(view);
+    expect(at(view)).toBe("model");
+    expect(view.find(".ob-lead").text()).toBe(t("editor.installer.flow.model_lead_board.sensecapd1", { name: "SenseCAP · 4 inch", n: 2 }));
+    const models = view.findAll("#board-model .ob-row");
+    expect(models.map((row) => row.find("b").text())).toEqual(["Indicator D1, D1S, D1L, D1Pro (GX)", "Indicator D1, D1S, D1L, D1Pro (DX)"]);
+    expect(models[0].text()).toContain(t("editor.installer.flow.model_usual"));
+    expect(models[1].text()).toContain("Experimental");
+    await models[1].find("input").setValue();
+    await next(view);
+    await view.find("#friendly_name").setValue("Hall");
+    while (at(view) !== "connect-ha") await next(view);
+    await submit(view);
+    expect(profile().board).toBe("sensecapd1dx");
+  });
+
   it("asks a board's own choice with the version, and sends only one that differs", async () => {
     const { view, profile } = await open();
     await choose(view, "cyd");

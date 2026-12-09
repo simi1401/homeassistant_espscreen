@@ -1,4 +1,4 @@
-# Seeed SenseCAP Indicator D1 series, GX panel
+# Seeed SenseCAP Indicator D1 series, GX and DX panel
 
 The **SenseCAP Indicator** from Seeed is a 3.95-inch 480 x 480 touch screen with two chips inside: an ESP32-S3 with
 8 MB flash and 8 MB octal PSRAM that drives the display, and an RP2040 beside it. It comes as four models: the **D1**,
@@ -14,14 +14,17 @@ since tested it on Indicators of its own, buzzer included, so the board is **sta
   wired the same on all four, as ESPHome's device page for the Indicator and Seeed's own firmware describe them; what
   tells the models apart is on the RP2040 (the sensors) or unused here (the LoRa radio of the D1L and the D1Pro). The D1
   and the D1L have been tried.
-- **The GX panel only.** Seeed fits the Indicator with a GX or a DX panel, and its own firmware asks which one at build
-  time. This board file drives the GX panel, through ESPHome's `SEEED-INDICATOR-D1` model. A DX panel is not covered:
-  if the screen stays dark or shows wrong colours after a successful flash, it may have the DX panel.
+- **Two panels, two boards.** Seeed fits the Indicator with a GX or a DX panel, and its own firmware asks which one at
+  build time. Nothing printed on the outside tells them apart. `sensecapd1` drives the GX panel, through ESPHome's
+  `SEEED-INDICATOR-D1` model, and is the recommended one; `sensecapd1dx` drives the DX panel and is experimental (see
+  "The DX panel" below). If the screen shows wrong colours or flickers after a successful flash with the GX board, it
+  most likely has the DX panel. Both boards share everything but the display (`packages/hardware/sensecap-indicator.yaml`).
 
 ## Install
 
-Update Tessera Screen Manager and choose **SenseCAP · 4 inch, Indicator D1, D1S, D1L, D1Pro (GX)** among the
-recommended boards in **New screen**. Follow [Easy setup](EASY_SETUP.md) to create a profile with its own name, Wi-Fi
+Update Tessera Screen Manager and choose **SenseCAP · 4 inch** among the recommended boards in **New screen**. The next
+step asks which version it is: **Indicator D1, D1S, D1L, D1Pro (GX)**, the usual one, or **(DX)**, marked
+experimental. Follow [Easy setup](EASY_SETUP.md) to create a profile with its own name, Wi-Fi
 references and unique API/OTA keys.
 
 The Indicator shows two USB serial devices through its one USB-C port: a CH340 for the ESP32-S3, and the RP2040's own,
@@ -44,9 +47,28 @@ says at once that it is the board's second chip and asks for the port again: it 
 (2886:0050). That port takes no bytes at all, so a flasher that waits for its write to end waits for ever on it, which
 is why the page gives the chip on any port 20 seconds to answer.
 
-The remote package is `packages/sensecapd1.yaml` and the checkout entry `checkout/sensecapd1.yaml`. Both combine
-`packages/core.yaml` with the board file `packages/boards/seeed-sensecap-indicator-d1.yaml`, which takes the ESP32-S3's
-memory settings from `packages/hardware/esp32s3-rgb.yaml`.
+The remote package is `packages/sensecapd1.yaml` and the checkout entry `checkout/sensecapd1.yaml` (for the DX panel
+`packages/sensecapd1dx.yaml` and `checkout/sensecapd1dx.yaml`). Both combine `packages/core.yaml` with the board file
+`packages/boards/seeed-sensecap-indicator-d1.yaml` (DX: `seeed-sensecap-indicator-d1-dx.yaml`), which takes the
+Indicator's shared hardware from `packages/hardware/sensecap-indicator.yaml` and the ESP32-S3's memory settings from
+`packages/hardware/esp32s3-rgb.yaml`.
+
+## The DX panel
+
+Seeed's own firmware ([SenseCAP_Indicator_ESP32](https://github.com/Seeed-Solution/SenseCAP_Indicator_ESP32),
+`components/bsp/src/boards/sensecap_indicator_board.c`, Kconfig "DaXian 4.0 inch RGB (RGB only)") sends the DX panel no
+setup over SPI: the panel starts on its own. The ESP32-S3 holds the panel's chip select (expander line 4) high, resets it
+(line 5) and streams the picture. ESPHome's `SEEED-INDICATOR-D1` model sends the GX panel's ST7701S sequence instead,
+with its colour inversion and mirroring, which gives a DX panel wrong colours and a flickering picture.
+
+`packages/boards/seeed-sensecap-indicator-d1-dx.yaml` therefore uses `mipi_rgb` with the `RPI` model (no init sequence,
+no SPI bus) and Seeed's DX timing: an 18 MHz pixel clock, not inverted, hsync 10/8/50 and vsync 10/8/20 (front porch,
+pulse, back porch), RGB order without inversion, the same RGB pins. Without the panel's own mirroring the touch runs the
+same way as the picture, so the DX board leaves `TOUCH_MIRROR_X` and `TOUCH_MIRROR_Y` at the core's `false`.
+
+This is taken from Seeed's source and passes ESPHome's validation; the project has not yet run it on a DX unit, which is
+why the board is experimental. Please report colours, a stable picture after cold starts and updates, and taps in the
+corners (see "What to report while testing").
 
 ## Layout and capabilities
 

@@ -4076,6 +4076,9 @@
         },
         "model_title": "Melyik változatod van?",
         "model_lead": "A(z) {name} {n} változatban kapható. Hasonlítanak egymásra, de mindegyikhez saját szoftver kell. A panel hátoldalán áll, melyik van meg neked.",
+        "model_lead_board": {
+          "sensecapd1": "A(z) {name} {n} változatban kapható, eltérő kijelzőpanellel. Kívülről egyformák, de mindegyikhez saját szoftver kell. Nem vagy biztos benne? Kezdd a GX változattal. Ha utána rosszak a színek vagy villog a kép, valószínűleg DX panel van benne."
+        },
         "choice_lead": "Az ezen a néven árult panelek egy alkatrészben különböznek. A legtöbben meghagyhatják a kiválasztottat.",
         "model_usual": "A leggyakoribb. Nem vagy biztos benne? Ezt válaszd.",
         "name_title": "Hogy hívják ezt a kijelzőt?",

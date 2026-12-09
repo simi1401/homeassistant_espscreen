@@ -3583,6 +3583,9 @@
         },
         "model_title": "Welke uitvoering heb je?",
         "model_lead": "De {name} is er in {n} uitvoeringen. Ze lijken op elkaar, maar elk heeft zijn eigen software nodig. Achterop het bord staat welke je hebt.",
+        "model_lead_board": {
+          "sensecapd1": "De {name} is er in {n} uitvoeringen met verschillende schermpanelen. Ze zien er hetzelfde uit, maar elk heeft zijn eigen software nodig. Twijfel je? Begin met de GX-versie. Kloppen de kleuren daarna niet of flikkert het beeld, dan heb je waarschijnlijk het DX-paneel."
+        },
         "choice_lead": "Borden met deze naam verschillen in een onderdeel. De meeste mensen kunnen laten staan wat gekozen is.",
         "model_usual": "De meest verkochte. Weet je het niet? Kies deze.",
         "name_title": "Hoe heet dit scherm?",

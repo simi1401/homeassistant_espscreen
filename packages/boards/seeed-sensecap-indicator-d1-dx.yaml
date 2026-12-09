@@ -1,0 +1,117 @@
+# ESP Screens - Seeed SenseCAP Indicator D1 series (D1, D1S, D1L, D1Pro) with the DX panel, experimental: a 3.95-inch
+# 480 x 480 RGB panel ("DaXian 4.0 inch RGB" in Seeed's firmware) and FT6336U capacitive touch, on an ESP32-S3 with
+# 8 MB flash and 8 MB octal PSRAM.
+#
+# The same board as packages/boards/seeed-sensecap-indicator-d1.yaml apart from the panel: everything but the display
+# is shared with it (packages/hardware/sensecap-indicator.yaml). Seeed fits a GX or a DX panel and its own firmware
+# (SenseCAP_Indicator_ESP32, components/bsp/src/boards/sensecap_indicator_board.c) asks which one at build time. For
+# the DX panel it sends no setup over SPI at all: the panel starts on its own, the ESP32-S3 holds its chip select
+# (expander line 4) high, resets it (line 5) and streams the picture. ESPHome's SEEED-INDICATOR-D1 model sends the GX
+# panel's ST7701S sequence instead, which gives a DX panel wrong colours and a flickering picture. So this file uses
+# mipi_rgb's RPI model (no init sequence, no SPI) with the pins, porches and pixel clock of Seeed's DX configuration.
+# ASSUMPTION: taken from Seeed's source and validated by ESPHome, not yet tried on a DX unit by the project.
+#
+# A board file is the board's hardware, the facts the shared tree takes from it (its glass and its grid), and the
+# features it has; docs/PROFILES.md says how the files of a screen fit together. Two entry files include this one:
+# checkout/sensecapd1dx.yaml (a build on this computer) and packages/sensecapd1dx.yaml (the package a screen builds
+# from over GitHub).
+esphome:
+  # This board builds on 2026.9.0, the add-on's ESPHome, as the other new boards of release 0.4.91 do (CI's min_version
+  # build of 2026-10-29 showed its link failing on 2026.6.2; the cause was the RGB panel's wrap missing on a board without
+  # pictures, glass_rgb.cpp, fixed on 2026-10-30, and the floor stays: the board was never tried on an older ESPHome).
+  min_version: 2026.9.0
+
+packages:
+  # The Indicator apart from its panel (the ESP32-S3, the expander, the touch, the backlight, the line to the RP2040),
+  # shared with the board with the DX panel (hardware/sensecap-indicator.yaml).
+  hardware: !include ../hardware/sensecap-indicator.yaml
+  look: !include ../looks/standard.yaml
+  touch: !include ../features/capacitive-touch.yaml
+  backlight: !include ../features/backlight.yaml
+  # Pictures, and with them the files a screen downloads: camera tiles, an alert's snapshot, artwork, and its sounds.
+  camera: !include ../features/camera.yaml
+  self_test: !include ../features/self-test.yaml
+  snapshot: !include ../features/snapshot.yaml
+  # The buzzer on the RP2040 as the screen's speaker (the line to that chip is CHIP_LINK_TX_PIN and CHIP_LINK_RX_PIN in hardware/sensecap-indicator.yaml).
+  chip_speaker: !include ../features/chip-speaker.yaml
+  # The user button on the side, GPIO38 (low while pressed, Seeed's BSP), as the standby key: a press puts the screen in standby or wakes it.
+  standby_key: !include ../features/standby-key.yaml
+
+substitutions:
+  # The key of this board file; the firmware reports it so ESP Screens knows what board a screen is.
+  BOARD_ID: "sensecapd1dx"
+  DEVICE_NAME: "sensecapd1dx-new"
+  DEVICE_FRIENDLY_NAME: "My SenseCAP Indicator"
+  STANDBY_KEY_PIN: GPIO38                        # the standby key (features/standby-key.yaml)
+
+  # The glass: the panel's own pixels and its density, 679 diagonal pixels over its 3.95-inch diagonal.
+  PANEL_W: "480"
+  PANEL_H: "480"
+  DISPLAY_DPI: "171.85"
+  # The tile grid: columns and rows of cells; square glass has the same six whichever way it hangs.
+  GRID_COLS: "2"
+  GRID_ROWS: "3"
+  # An eighth of the screen for LVGL's draw buffer, which keeps room inside the chip (docs/ADDING_A_BOARD.md, step 3).
+  LVGL_BUFFER_SIZE: "12%"
+  # More tiles and pages than the 64 and eight of a board without PSRAM (firmware 0.34.0+): the tile list, the cards and the
+  # extras live in PSRAM here, and the memory budget (tile_memory.h) says how many of them a layout really takes.
+  SCREEN_MAX_TILES: "128"
+  SCREEN_MAX_PAGES: "24"
+  SCREEN_MAX_BAR_ITEMS: "12"                   # a wider top bar where the glass has the width for it
+  # ESPHome's ft5x06 platform reads it; what is printed on the chip is an FT6336U.
+  TOUCH_CONTROLLER: "FT6336U"
+  # The DX panel is not mirrored by an init sequence as the GX panel is (it gets none), so the touch panel's axes run
+  # the same way as the display's pixels: the core's defaults (TOUCH_MIRROR_X and TOUCH_MIRROR_Y false) hold.
+
+  # Hardware a screen's own YAML may change (docs/EASY_SETUP.md, "Hardware-specific YAML overrides")
+  BACKLIGHT_FREQUENCY: "100Hz"                  # the backlight's PWM, as in ESPHome's configuration for this board
+
+# ============================================================
+# No need to edit below this line.
+# ============================================================
+
+switch:
+  # The panel's chip select (expander line 4), held high for good, as Seeed's DX code does: the panel takes no setup.
+  - platform: gpio
+    id: panel_cs_high
+    internal: true
+    restore_mode: ALWAYS_ON
+    pin:
+      pca9554: indicator_io
+      number: 4
+      mode: OUTPUT
+
+# The DX panel with no init sequence (model RPI), timed as Seeed's DX configuration: 18 MHz, the clock not inverted,
+# hsync 10/8/50 and vsync 10/8/20 (front porch, pulse, back porch). The reset is expander line 5, which mipi_rgb pulses
+# at every start, so the panel also starts clean after an update or a restart.
+display:
+  - platform: mipi_rgb
+    model: RPI
+    id: my_display
+    reset_pin:
+      pca9554: indicator_io
+      number: 5
+    dimensions:
+      width: 480
+      height: 480
+    color_order: RGB
+    invert_colors: false
+    pixel_mode: 16bit
+    pclk_frequency: 18MHz
+    pclk_inverted: false
+    hsync_front_porch: 10
+    hsync_pulse_width: 8
+    hsync_back_porch: 50
+    vsync_front_porch: 10
+    vsync_pulse_width: 8
+    vsync_back_porch: 20
+    de_pin: GPIO18
+    hsync_pin: GPIO16
+    vsync_pin: GPIO17
+    pclk_pin: GPIO21
+    data_pins:
+      red: [GPIO4, GPIO3, GPIO2, GPIO1, GPIO0]
+      green: [GPIO10, GPIO9, GPIO8, GPIO7, GPIO6, GPIO5]
+      blue: [GPIO15, GPIO14, GPIO13, GPIO12, GPIO11]
+    update_interval: never
+    auto_clear_enabled: false

@@ -4076,6 +4076,9 @@
         },
         "model_title": "Welche Version hast du?",
         "model_lead": "Den {name} gibt es in {n} Versionen. Sie sehen ähnlich aus, brauchen aber jeweils eigene Software. Auf der Rückseite der Platine steht, welche du hast.",
+        "model_lead_board": {
+          "sensecapd1": "Den {name} gibt es in {n} Versionen mit unterschiedlichen Display-Panels. Sie sehen gleich aus, brauchen aber jeweils eigene Software. Unsicher? Starte mit der GX-Version. Wenn danach Farben falsch sind oder das Bild flackert, hast du wahrscheinlich das DX-Panel."
+        },
         "choice_lead": "Boards unter diesem Namen unterscheiden sich in einem Bauteil. Die meisten können die Auswahl so lassen.",
         "model_usual": "Die am häufigsten verkaufte. Unsicher? Nimm diese.",
         "name_title": "Wie heißt dieser Bildschirm?",
