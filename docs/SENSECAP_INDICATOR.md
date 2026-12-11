@@ -57,18 +57,25 @@ Indicator's shared hardware from `packages/hardware/sensecap-indicator.yaml` and
 
 Seeed's own firmware ([SenseCAP_Indicator_ESP32](https://github.com/Seeed-Solution/SenseCAP_Indicator_ESP32),
 `components/bsp/src/boards/sensecap_indicator_board.c`, Kconfig "DaXian 4.0 inch RGB (RGB only)") sends the DX panel no
-setup over SPI: the panel starts on its own. The ESP32-S3 holds the panel's chip select (expander line 4) high, resets it
-(line 5) and streams the picture. ESPHome's `SEEED-INDICATOR-D1` model sends the GX panel's ST7701S sequence instead,
-with its colour inversion and mirroring, which gives a DX panel wrong colours and a flickering picture.
+setup over SPI: the panel starts on its own. That did not work with ESPHome here. `mipi_rgb`'s `RPI` model (no init
+sequence, no SPI) left the panel black, with and without a reset pulse on expander line 5, and sending only the basic
+commands (sleep out, display on) left a ghost of the previous picture instead of a usable one.
 
-`packages/boards/seeed-sensecap-indicator-d1-dx.yaml` therefore uses `mipi_rgb` with the `RPI` model (no init sequence,
-no SPI bus) and Seeed's DX timing: an 18 MHz pixel clock, not inverted, hsync 10/8/50 and vsync 10/8/20 (front porch,
-pulse, back porch), RGB order without inversion, the same RGB pins. Without the panel's own mirroring the touch runs the
-same way as the picture, so the DX board leaves `TOUCH_MIRROR_X` and `TOUCH_MIRROR_Y` at the core's `false`.
+What works on a DX unit is the GX panel's ST7701S sequence, through ESPHome's `SEEED-INDICATOR-D1` model, with these
+changes, found with a test pattern of colour bars and grey ramps on the glass:
 
-This is taken from Seeed's source and passes ESPHome's validation; the project has not yet run it on a DX unit, which is
-why the board is experimental. Please report colours, a stable picture after cold starts and updates, and taps in the
-corners (see "What to report while testing").
+- **Colour inversion on** (`invert_colors: true`, the model's own default). With it off, every colour was inverted.
+- **A lower VCOM.** Page 1 register `0xB1` is `0x20` instead of the sequence's `0x32`. With `0x32` the dark and grey
+  areas flickered. The extra command ends by selecting page `0x10` again, because the mirror command that ESPHome sends
+  after the sequence lives on that page; leaving the page makes the picture mirrored.
+- **Everything else as the GX board:** the model's mirroring, a 16 MHz pixel clock and the same RGB pins. The touch runs
+  the same way as the picture, so the board leaves `TOUCH_MIRROR_X` and `TOUCH_MIRROR_Y` at the core's `false`.
+
+This was tried on one DX unit: the picture is upright, steady and in the right colours, and touch works. The mid-tones
+are lighter than on a GX panel, because the GX gamma tables suit the GX glass better. A gamma set made for the DX glass
+would fix that, and none is published. Another gamma set (a common 480 x 480 ST7701 one) made the mid-tones lighter
+still. That is why the board stays experimental. Please report colours (purple and green especially), a stable picture
+after cold starts and updates, and taps in the corners (see "What to report while testing").
 
 ## Layout and capabilities
 
@@ -76,7 +83,7 @@ corners (see "What to report while testing").
   half, and the touch turns with the picture.
 - The backlight is a PWM pin (GPIO45) at 100 Hz: brightness is a percentage, and standby, night mode, Sleep, Wake and the
   alert's flashes are enabled.
-- The FT6336U reports pixels, so there is no touch calibration. Both of its axes run opposite to the display's, which the
+- The FT6336U reports pixels, so there is no touch calibration. On the GX panel both of its axes run opposite to the display's, which the
   board states once (`TOUCH_MIRROR_X`, `TOUCH_MIRROR_Y`); do not add a second correction in an Override YAML.
 - LVGL draws through an eighth of the screen (`LVGL_BUFFER_SIZE: "12%"`), which keeps room inside the chip.
 - Pictures: camera tiles, an alert's snapshot and media artwork, and with them the sounds the screen downloads.
@@ -91,7 +98,7 @@ corners (see "What to report while testing").
 colours, taps in the corners and the middle, sliders, page buttons and edge swipes, the settings and detail cards,
 rotation, brightness, standby and the wake by touch, a cold start, settings that stay after a restart, Wi-Fi, the
 encrypted API, layouts from Tessera and normal use over time (#277). An update over Wi-Fi and a layout at the screen's
-largest have not been tried, and neither has any other model or the DX panel.
+largest have not been tried, and neither has any other model. The DX panel has been tried on one unit (see "The DX panel").
 
 ## Hardware references
 

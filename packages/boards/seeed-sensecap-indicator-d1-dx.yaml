@@ -4,12 +4,17 @@
 #
 # The same board as packages/boards/seeed-sensecap-indicator-d1.yaml apart from the panel: everything but the display
 # is shared with it (packages/hardware/sensecap-indicator.yaml). Seeed fits a GX or a DX panel and its own firmware
-# (SenseCAP_Indicator_ESP32, components/bsp/src/boards/sensecap_indicator_board.c) asks which one at build time. For
-# the DX panel it sends no setup over SPI at all: the panel starts on its own, the ESP32-S3 holds its chip select
-# (expander line 4) high, resets it (line 5) and streams the picture. ESPHome's SEEED-INDICATOR-D1 model sends the GX
-# panel's ST7701S sequence instead, which gives a DX panel wrong colours and a flickering picture. So this file uses
-# mipi_rgb's RPI model (no init sequence, no SPI) with the pins, porches and pixel clock of Seeed's DX configuration.
-# ASSUMPTION: taken from Seeed's source and validated by ESPHome, not yet tried on a DX unit by the project.
+# (SenseCAP_Indicator_ESP32, components/bsp/src/boards/sensecap_indicator_board.c) asks which one at build time. Its
+# code sends the DX panel no setup over SPI, but that did not work here: ESPHome's RPI model (no init sequence, no SPI)
+# left the panel black, with and without a reset pulse, and sending only the basic commands (sleep out, display on) left a
+# ghost of the previous picture. What works on a DX unit is the GX panel's ST7701S sequence (ESPHome's
+# SEEED-INDICATOR-D1 model) with three differences, found on a bench with a test pattern:
+#   - invert_colors: true, which is the model's own default: turning it off showed every colour inverted on this glass.
+#   - VCOM (page 1, register 0xB1) lowered from 0x32 to 0x20, which stops the flicker in dark tones. The sequence ends on
+#     page 0x10 again, because the mirror command ESPHome sends after it lives on that page.
+#   - the model's mirroring and 16 MHz pixel clock stay as they are; touch runs the same way as the picture.
+# ASSUMPTION: tried on one DX unit. The mid-tones are lighter than on a GX panel (the GX gamma tables suit the GX glass
+# better), which a gamma set made for the DX glass would fix; none is published.
 #
 # A board file is the board's hardware, the facts the shared tree takes from it (its glass and its grid), and the
 # features it has; docs/PROFILES.md says how the files of a screen fit together. Two entry files include this one:
@@ -60,8 +65,10 @@ substitutions:
   SCREEN_MAX_BAR_ITEMS: "12"                   # a wider top bar where the glass has the width for it
   # ESPHome's ft5x06 platform reads it; what is printed on the chip is an FT6336U.
   TOUCH_CONTROLLER: "FT6336U"
-  # The DX panel is not mirrored by an init sequence as the GX panel is (it gets none), so the touch panel's axes run
-  # the same way as the display's pixels: the core's defaults (TOUCH_MIRROR_X and TOUCH_MIRROR_Y false) hold.
+  TOUCH_MIRROR_X: "false"
+  TOUCH_MIRROR_Y: "false"
+  # The picture comes out of the model's own mirroring, and on this unit the touch panel's axes run the same way as the
+  # picture: the core's defaults (TOUCH_MIRROR_X and TOUCH_MIRROR_Y false) hold.
 
   # Hardware a screen's own YAML may change (docs/EASY_SETUP.md, "Hardware-specific YAML overrides")
   BACKLIGHT_FREQUENCY: "100Hz"                  # the backlight's PWM, as in ESPHome's configuration for this board
@@ -70,48 +77,29 @@ substitutions:
 # No need to edit below this line.
 # ============================================================
 
-switch:
-  # The panel's chip select (expander line 4), held high for good, as Seeed's DX code does: the panel takes no setup.
-  - platform: gpio
-    id: panel_cs_high
-    internal: true
-    restore_mode: ALWAYS_ON
-    pin:
-      pca9554: indicator_io
-      number: 4
-      mode: OUTPUT
+spi:
+  id: lcd_spi
+  clk_pin: GPIO41
+  mosi_pin: GPIO48
 
-# The DX panel with no init sequence (model RPI), timed as Seeed's DX configuration: 18 MHz, the clock not inverted,
-# hsync 10/8/50 and vsync 10/8/20 (front porch, pulse, back porch). The reset is expander line 5, which mipi_rgb pulses
-# at every start, so the panel also starts clean after an update or a restart.
 display:
   - platform: mipi_rgb
-    model: RPI
+    model: SEEED-INDICATOR-D1
     id: my_display
+    spi_id: lcd_spi
+    cs_pin:
+      pca9554: indicator_io
+      number: 4
     reset_pin:
       pca9554: indicator_io
       number: 5
-    dimensions:
-      width: 480
-      height: 480
-    color_order: RGB
-    invert_colors: false
-    pixel_mode: 16bit
-    pclk_frequency: 18MHz
-    pclk_inverted: false
-    hsync_front_porch: 10
-    hsync_pulse_width: 8
-    hsync_back_porch: 50
-    vsync_front_porch: 10
-    vsync_pulse_width: 8
-    vsync_back_porch: 20
-    de_pin: GPIO18
-    hsync_pin: GPIO16
-    vsync_pin: GPIO17
-    pclk_pin: GPIO21
-    data_pins:
-      red: [GPIO4, GPIO3, GPIO2, GPIO1, GPIO0]
-      green: [GPIO10, GPIO9, GPIO8, GPIO7, GPIO6, GPIO5]
-      blue: [GPIO15, GPIO14, GPIO13, GPIO12, GPIO11]
+    invert_colors: true
+    pclk_frequency: 16MHz
+    # VCOM, page 1 register 0xB1 (the GX sequence sets 0x32), lowered to stop the flicker in dark tones on this panel.
+    # The sequence goes back to page 0x10, where the model's mirror command that follows it lives.
+    init_sequence:
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x11]
+      - [0xB1, 0x20]
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x10]
     update_interval: never
     auto_clear_enabled: false
