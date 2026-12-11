@@ -21,8 +21,9 @@ esphome:
   min_version: 2026.9.0
 
 packages:
-  # The chip and its memory for an RGB panel, as on the other ESP32-S3 RGB boards.
-  hardware: !include ../hardware/esp32s3-rgb.yaml
+  # The Indicator apart from its panel (the ESP32-S3, the expander, the touch, the backlight, the line to the RP2040),
+  # shared with the board with the DX panel (hardware/sensecap-indicator.yaml).
+  hardware: !include ../hardware/sensecap-indicator.yaml
   look: !include ../looks/standard.yaml
   touch: !include ../features/capacitive-touch.yaml
   backlight: !include ../features/backlight.yaml
@@ -30,7 +31,7 @@ packages:
   camera: !include ../features/camera.yaml
   self_test: !include ../features/self-test.yaml
   snapshot: !include ../features/snapshot.yaml
-  # The buzzer on the RP2040 as the screen's speaker (the line to that chip is CHIP_LINK_TX_PIN and CHIP_LINK_RX_PIN below).
+  # The buzzer on the RP2040 as the screen's speaker (the line to that chip is CHIP_LINK_TX_PIN and CHIP_LINK_RX_PIN in hardware/sensecap-indicator.yaml).
   chip_speaker: !include ../features/chip-speaker.yaml
   # The user button on the side, GPIO38 (low while pressed, Seeed's BSP), as the standby key: a press puts the screen in standby or wakes it.
   standby_key: !include ../features/standby-key.yaml
@@ -63,16 +64,6 @@ substitutions:
   TOUCH_MIRROR_X: "true"
   TOUCH_MIRROR_Y: "true"
 
-  # The serial line to the RP2040, as Seeed wired it (features/chip-speaker.yaml opens it): GPIO19 out and GPIO20 in,
-  # the chip's GPIO17 and GPIO16. These are the ESP32-S3's USB pins, free here because the USB-C port reaches the chip
-  # through a CH340.
-  CHIP_LINK_TX_PIN: GPIO19
-  CHIP_LINK_RX_PIN: GPIO20
-  # The board's step in New screen, Tessera's firmware for the RP2040 (boards.yaml `steps`, docs/BOARD_STEPS.md): done
-  # when that chip answers, with the firmware it runs. `steps` is there either way, empty while the chip is silent: a
-  # screen whose firmware says nothing of steps is one that cannot tell, and is not asked to do one.
-  HELLO_BOARD_STEPS: 'auto steps = root["steps"].to<JsonObject>(); if (id(ts_chip).present()) steps["buzzer"] = id(ts_chip).version();'
-
   # Hardware a screen's own YAML may change (docs/EASY_SETUP.md, "Hardware-specific YAML overrides")
   BACKLIGHT_FREQUENCY: "100Hz"                  # the backlight's PWM, as in ESPHome's configuration for this board
 
@@ -80,84 +71,11 @@ substitutions:
 # No need to edit below this line.
 # ============================================================
 
-esp32:
-  flash_size: 8MB
-
-# The USB-C port reaches the ESP32-S3 through a CH340, beside a second USB interface of the RP2040.
-logger:
-  hardware_uart: UART0
-  tx_buffer_size: 2048
-
-# The PCA9535 expander and the touch panel share this bus.
-i2c:
-  id: touch_bus
-  sda: GPIO39
-  scl: GPIO40
-  frequency: 100kHz
-  scan: true
-
-# A PCA9535 at 0x20, which ESPHome's pca9554 platform drives with 16 lines: the panel's chip select and reset, the
-# touch panel's reset and interrupt, the LoRa radio's lines and the RP2040's reset.
-pca9554:
-  id: indicator_io
-  i2c_id: touch_bus
-  address: 0x20
-  pin_count: 16
-
-switch:
-  # The LoRa radio's chip select (line 0), held high so a D1L or D1Pro radio stays off the bus; nothing is on that line
-  # on a D1 or D1S.
-  - platform: gpio
-    id: unused_radio_cs_high
-    internal: true
-    restore_mode: ALWAYS_ON
-    pin:
-      pca9554: indicator_io
-      number: 0
-      mode: OUTPUT
-  # The RP2040's reset (line 8), released for good, as Seeed's own firmware holds it.
-  - platform: gpio
-    id: chip_reset_released
-    internal: true
-    restore_mode: ALWAYS_ON
-    pin:
-      pca9554: indicator_io
-      number: 8
-      mode: OUTPUT
-  # The touch panel's reset (line 7), released for good.
-  - platform: gpio
-    id: touch_reset_released
-    internal: true
-    restore_mode: ALWAYS_ON
-    pin:
-      pca9554: indicator_io
-      number: 7
-      mode: OUTPUT
-
 # The ST7701S takes its setup over this three-wire bus; the picture goes over the RGB pins of the model.
 spi:
   id: lcd_spi
   clk_pin: GPIO41
   mosi_pin: GPIO48
-
-# The backlight, a PWM pin, active high (features/backlight.yaml makes it the light). GPIO45 is a strapping pin of the
-# ESP32-S3, wired to the backlight on this board.
-output:
-  - platform: ledc
-    id: gpio_backlight_pwm
-    pin:
-      number: GPIO45
-      ignore_strapping_warning: true
-    frequency: ${BACKLIGHT_FREQUENCY}
-
-# The FT6336U at 0x48. Its interrupt is line 6 of the expander, not a pin of the chip, so it is polled.
-touchscreen:
-  - platform: ft5x06
-    id: ts_touch
-    display: my_display
-    i2c_id: touch_bus
-    address: 0x48
-    update_interval: 20ms
 
 # ESPHome's model for this board brings the GX panel's init sequence, its RGB pins and its porches. The chip select and
 # the reset are expander lines 4 and 5. A 16 MHz pixel clock, as the community member's board ran it.

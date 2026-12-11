@@ -4076,6 +4076,9 @@
         },
         "model_title": "¿Qué versión tienes?",
         "model_lead": "La {name} viene en {n} versiones. Se parecen, pero cada una necesita su propio software. En la parte trasera de la placa pone cuál tienes.",
+        "model_lead_board": {
+          "sensecapd1": "La {name} viene en {n} versiones con paneles de pantalla distintos. Son iguales por fuera, pero cada una necesita su propio software. ¿No estás seguro? Empieza con la versión GX. Si después los colores salen mal o la imagen parpadea, lo más probable es que tengas el panel DX."
+        },
         "choice_lead": "Las placas que se venden con este nombre se diferencian en una pieza. La mayoría puede dejar lo que está elegido.",
         "model_usual": "La más vendida. ¿No estás seguro? Elige esta.",
         "name_title": "¿Cómo se llama esta pantalla?",

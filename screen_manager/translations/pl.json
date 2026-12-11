@@ -4076,6 +4076,9 @@
         },
         "model_title": "Którą wersję masz?",
         "model_lead": "Model {name} występuje w {n} wersjach. Wyglądają podobnie, ale każda potrzebuje własnego oprogramowania. Z tyłu płytki jest napisane, którą masz.",
+        "model_lead_board": {
+          "sensecapd1": "Model {name} występuje w {n} wersjach z różnymi panelami wyświetlacza. Z zewnątrz wyglądają tak samo, ale każda potrzebuje własnego oprogramowania. Nie masz pewności? Zacznij od wersji GX. Jeśli potem kolory są złe lub obraz migocze, najpewniej masz panel DX."
+        },
         "choice_lead": "Płytki sprzedawane pod tą nazwą różnią się jednym elementem. Większość osób może zostawić wybraną opcję.",
         "model_usual": "Najczęściej kupowana. Nie wiesz? Wybierz tę.",
         "name_title": "Jak nazywa się ten ekran?",

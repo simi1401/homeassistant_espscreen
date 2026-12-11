@@ -1,0 +1,105 @@
+# ESP Screens - Seeed SenseCAP Indicator D1 series (D1, D1S, D1L, D1Pro) with the DX panel, experimental: a 3.95-inch
+# 480 x 480 RGB panel ("DaXian 4.0 inch RGB" in Seeed's firmware) and FT6336U capacitive touch, on an ESP32-S3 with
+# 8 MB flash and 8 MB octal PSRAM.
+#
+# The same board as packages/boards/seeed-sensecap-indicator-d1.yaml apart from the panel: everything but the display
+# is shared with it (packages/hardware/sensecap-indicator.yaml). Seeed fits a GX or a DX panel and its own firmware
+# (SenseCAP_Indicator_ESP32, components/bsp/src/boards/sensecap_indicator_board.c) asks which one at build time. Its
+# code sends the DX panel no setup over SPI, but that did not work here: ESPHome's RPI model (no init sequence, no SPI)
+# left the panel black, with and without a reset pulse, and sending only the basic commands (sleep out, display on) left a
+# ghost of the previous picture. What works on a DX unit is the GX panel's ST7701S sequence (ESPHome's
+# SEEED-INDICATOR-D1 model) with three differences, found on a bench with a test pattern:
+#   - invert_colors: true, which is the model's own default: turning it off showed every colour inverted on this glass.
+#   - VCOM (page 1, register 0xB1) lowered from 0x32 to 0x20, which stops the flicker in dark tones. The sequence ends on
+#     page 0x10 again, because the mirror command ESPHome sends after it lives on that page.
+#   - the model's mirroring and 16 MHz pixel clock stay as they are; touch runs the same way as the picture.
+# ASSUMPTION: tried on one DX unit. The mid-tones are lighter than on a GX panel (the GX gamma tables suit the GX glass
+# better), which a gamma set made for the DX glass would fix; none is published.
+#
+# A board file is the board's hardware, the facts the shared tree takes from it (its glass and its grid), and the
+# features it has; docs/PROFILES.md says how the files of a screen fit together. Two entry files include this one:
+# checkout/sensecapd1dx.yaml (a build on this computer) and packages/sensecapd1dx.yaml (the package a screen builds
+# from over GitHub).
+esphome:
+  # This board builds on 2026.9.0, the add-on's ESPHome, as the other new boards of release 0.4.91 do (CI's min_version
+  # build of 2026-10-29 showed its link failing on 2026.6.2; the cause was the RGB panel's wrap missing on a board without
+  # pictures, glass_rgb.cpp, fixed on 2026-10-30, and the floor stays: the board was never tried on an older ESPHome).
+  min_version: 2026.9.0
+
+packages:
+  # The Indicator apart from its panel (the ESP32-S3, the expander, the touch, the backlight, the line to the RP2040),
+  # shared with the board with the DX panel (hardware/sensecap-indicator.yaml).
+  hardware: !include ../hardware/sensecap-indicator.yaml
+  look: !include ../looks/standard.yaml
+  touch: !include ../features/capacitive-touch.yaml
+  backlight: !include ../features/backlight.yaml
+  # Pictures, and with them the files a screen downloads: camera tiles, an alert's snapshot, artwork, and its sounds.
+  camera: !include ../features/camera.yaml
+  self_test: !include ../features/self-test.yaml
+  snapshot: !include ../features/snapshot.yaml
+  # The buzzer on the RP2040 as the screen's speaker (the line to that chip is CHIP_LINK_TX_PIN and CHIP_LINK_RX_PIN in hardware/sensecap-indicator.yaml).
+  chip_speaker: !include ../features/chip-speaker.yaml
+  # The user button on the side, GPIO38 (low while pressed, Seeed's BSP), as the standby key: a press puts the screen in standby or wakes it.
+  standby_key: !include ../features/standby-key.yaml
+
+substitutions:
+  # The key of this board file; the firmware reports it so ESP Screens knows what board a screen is.
+  BOARD_ID: "sensecapd1dx"
+  DEVICE_NAME: "sensecapd1dx-new"
+  DEVICE_FRIENDLY_NAME: "My SenseCAP Indicator"
+  STANDBY_KEY_PIN: GPIO38                        # the standby key (features/standby-key.yaml)
+
+  # The glass: the panel's own pixels and its density, 679 diagonal pixels over its 3.95-inch diagonal.
+  PANEL_W: "480"
+  PANEL_H: "480"
+  DISPLAY_DPI: "171.85"
+  # The tile grid: columns and rows of cells; square glass has the same six whichever way it hangs.
+  GRID_COLS: "2"
+  GRID_ROWS: "3"
+  # An eighth of the screen for LVGL's draw buffer, which keeps room inside the chip (docs/ADDING_A_BOARD.md, step 3).
+  LVGL_BUFFER_SIZE: "12%"
+  # More tiles and pages than the 64 and eight of a board without PSRAM (firmware 0.34.0+): the tile list, the cards and the
+  # extras live in PSRAM here, and the memory budget (tile_memory.h) says how many of them a layout really takes.
+  SCREEN_MAX_TILES: "128"
+  SCREEN_MAX_PAGES: "24"
+  SCREEN_MAX_BAR_ITEMS: "12"                   # a wider top bar where the glass has the width for it
+  # ESPHome's ft5x06 platform reads it; what is printed on the chip is an FT6336U.
+  TOUCH_CONTROLLER: "FT6336U"
+  TOUCH_MIRROR_X: "false"
+  TOUCH_MIRROR_Y: "false"
+  # The picture comes out of the model's own mirroring, and on this unit the touch panel's axes run the same way as the
+  # picture: the core's defaults (TOUCH_MIRROR_X and TOUCH_MIRROR_Y false) hold.
+
+  # Hardware a screen's own YAML may change (docs/EASY_SETUP.md, "Hardware-specific YAML overrides")
+  BACKLIGHT_FREQUENCY: "100Hz"                  # the backlight's PWM, as in ESPHome's configuration for this board
+
+# ============================================================
+# No need to edit below this line.
+# ============================================================
+
+spi:
+  id: lcd_spi
+  clk_pin: GPIO41
+  mosi_pin: GPIO48
+
+display:
+  - platform: mipi_rgb
+    model: SEEED-INDICATOR-D1
+    id: my_display
+    spi_id: lcd_spi
+    cs_pin:
+      pca9554: indicator_io
+      number: 4
+    reset_pin:
+      pca9554: indicator_io
+      number: 5
+    invert_colors: true
+    pclk_frequency: 16MHz
+    # VCOM, page 1 register 0xB1 (the GX sequence sets 0x32), lowered to stop the flicker in dark tones on this panel.
+    # The sequence goes back to page 0x10, where the model's mirror command that follows it lives.
+    init_sequence:
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x11]
+      - [0xB1, 0x20]
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x10]
+    update_interval: never
+    auto_clear_enabled: false

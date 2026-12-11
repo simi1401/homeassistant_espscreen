@@ -1,3 +1,7 @@
+## Unreleased
+
+- **The SenseCAP Indicator with a DX panel has its own version in New screen.** Some Indicators show the wrong colours and a flickering picture with the usual (GX) software. New screen now asks which version you have, and the DX version shows an upright, steady picture and works with touch. Its mid-tones are a little lighter than on a GX panel, so it stays experimental.
+
 ## 0.4.116 (firmware 0.73.0)
 
 - **Screen updates build again.** Since 0.4.114 a screen's update could stop at its first build on a machine with "Failed to download from all mirrors ... size mismatch". The list of ESP-IDF's Python packages the app pins is now downloaded from the app's GitHub release, which hands it over as it is. Update the app, then the screen's Update. GitHub #543.

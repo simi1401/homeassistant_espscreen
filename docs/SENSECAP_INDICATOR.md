@@ -1,4 +1,4 @@
-# Seeed SenseCAP Indicator D1 series, GX panel
+# Seeed SenseCAP Indicator D1 series, GX and DX panel
 
 The **SenseCAP Indicator** from Seeed is a 3.95-inch 480 x 480 touch screen with two chips inside: an ESP32-S3 with
 8 MB flash and 8 MB octal PSRAM that drives the display, and an RP2040 beside it. It comes as four models: the **D1**,
@@ -14,14 +14,17 @@ since tested it on Indicators of its own, buzzer included, so the board is **sta
   wired the same on all four, as ESPHome's device page for the Indicator and Seeed's own firmware describe them; what
   tells the models apart is on the RP2040 (the sensors) or unused here (the LoRa radio of the D1L and the D1Pro). The D1
   and the D1L have been tried.
-- **The GX panel only.** Seeed fits the Indicator with a GX or a DX panel, and its own firmware asks which one at build
-  time. This board file drives the GX panel, through ESPHome's `SEEED-INDICATOR-D1` model. A DX panel is not covered:
-  if the screen stays dark or shows wrong colours after a successful flash, it may have the DX panel.
+- **Two panels, two boards.** Seeed fits the Indicator with a GX or a DX panel, and its own firmware asks which one at
+  build time. Nothing printed on the outside tells them apart. `sensecapd1` drives the GX panel, through ESPHome's
+  `SEEED-INDICATOR-D1` model, and is the recommended one; `sensecapd1dx` drives the DX panel and is experimental (see
+  "The DX panel" below). If the screen shows wrong colours or flickers after a successful flash with the GX board, it
+  most likely has the DX panel. Both boards share everything but the display (`packages/hardware/sensecap-indicator.yaml`).
 
 ## Install
 
-Update Tessera Screen Manager and choose **SenseCAP · 4 inch, Indicator D1, D1S, D1L, D1Pro (GX)** among the
-recommended boards in **New screen**. Follow [Easy setup](EASY_SETUP.md) to create a profile with its own name, Wi-Fi
+Update Tessera Screen Manager and choose **SenseCAP · 4 inch** among the recommended boards in **New screen**. The next
+step asks which version it is: **Indicator D1, D1S, D1L, D1Pro (GX)**, the usual one, or **(DX)**, marked
+experimental. Follow [Easy setup](EASY_SETUP.md) to create a profile with its own name, Wi-Fi
 references and unique API/OTA keys.
 
 The Indicator shows two USB serial devices through its one USB-C port: a CH340 for the ESP32-S3, and the RP2040's own,
@@ -44,9 +47,35 @@ says at once that it is the board's second chip and asks for the port again: it 
 (2886:0050). That port takes no bytes at all, so a flasher that waits for its write to end waits for ever on it, which
 is why the page gives the chip on any port 20 seconds to answer.
 
-The remote package is `packages/sensecapd1.yaml` and the checkout entry `checkout/sensecapd1.yaml`. Both combine
-`packages/core.yaml` with the board file `packages/boards/seeed-sensecap-indicator-d1.yaml`, which takes the ESP32-S3's
-memory settings from `packages/hardware/esp32s3-rgb.yaml`.
+The remote package is `packages/sensecapd1.yaml` and the checkout entry `checkout/sensecapd1.yaml` (for the DX panel
+`packages/sensecapd1dx.yaml` and `checkout/sensecapd1dx.yaml`). Both combine `packages/core.yaml` with the board file
+`packages/boards/seeed-sensecap-indicator-d1.yaml` (DX: `seeed-sensecap-indicator-d1-dx.yaml`), which takes the
+Indicator's shared hardware from `packages/hardware/sensecap-indicator.yaml` and the ESP32-S3's memory settings from
+`packages/hardware/esp32s3-rgb.yaml`.
+
+## The DX panel
+
+Seeed's own firmware ([SenseCAP_Indicator_ESP32](https://github.com/Seeed-Solution/SenseCAP_Indicator_ESP32),
+`components/bsp/src/boards/sensecap_indicator_board.c`, Kconfig "DaXian 4.0 inch RGB (RGB only)") sends the DX panel no
+setup over SPI: the panel starts on its own. That did not work with ESPHome here. `mipi_rgb`'s `RPI` model (no init
+sequence, no SPI) left the panel black, with and without a reset pulse on expander line 5, and sending only the basic
+commands (sleep out, display on) left a ghost of the previous picture instead of a usable one.
+
+What works on a DX unit is the GX panel's ST7701S sequence, through ESPHome's `SEEED-INDICATOR-D1` model, with these
+changes, found with a test pattern of colour bars and grey ramps on the glass:
+
+- **Colour inversion on** (`invert_colors: true`, the model's own default). With it off, every colour was inverted.
+- **A lower VCOM.** Page 1 register `0xB1` is `0x20` instead of the sequence's `0x32`. With `0x32` the dark and grey
+  areas flickered. The extra command ends by selecting page `0x10` again, because the mirror command that ESPHome sends
+  after the sequence lives on that page; leaving the page makes the picture mirrored.
+- **Everything else as the GX board:** the model's mirroring, a 16 MHz pixel clock and the same RGB pins. The touch runs
+  the same way as the picture, so the board leaves `TOUCH_MIRROR_X` and `TOUCH_MIRROR_Y` at the core's `false`.
+
+This was tried on one DX unit: the picture is upright, steady and in the right colours, and touch works. The mid-tones
+are lighter than on a GX panel, because the GX gamma tables suit the GX glass better. A gamma set made for the DX glass
+would fix that, and none is published. Another gamma set (a common 480 x 480 ST7701 one) made the mid-tones lighter
+still. That is why the board stays experimental. Please report colours (purple and green especially), a stable picture
+after cold starts and updates, and taps in the corners (see "What to report while testing").
 
 ## Layout and capabilities
 
@@ -54,7 +83,7 @@ memory settings from `packages/hardware/esp32s3-rgb.yaml`.
   half, and the touch turns with the picture.
 - The backlight is a PWM pin (GPIO45) at 100 Hz: brightness is a percentage, and standby, night mode, Sleep, Wake and the
   alert's flashes are enabled.
-- The FT6336U reports pixels, so there is no touch calibration. Both of its axes run opposite to the display's, which the
+- The FT6336U reports pixels, so there is no touch calibration. On the GX panel both of its axes run opposite to the display's, which the
   board states once (`TOUCH_MIRROR_X`, `TOUCH_MIRROR_Y`); do not add a second correction in an Override YAML.
 - LVGL draws through an eighth of the screen (`LVGL_BUFFER_SIZE: "12%"`), which keeps room inside the chip.
 - Pictures: camera tiles, an alert's snapshot and media artwork, and with them the sounds the screen downloads.
@@ -69,7 +98,7 @@ memory settings from `packages/hardware/esp32s3-rgb.yaml`.
 colours, taps in the corners and the middle, sliders, page buttons and edge swipes, the settings and detail cards,
 rotation, brightness, standby and the wake by touch, a cold start, settings that stay after a restart, Wi-Fi, the
 encrypted API, layouts from Tessera and normal use over time (#277). An update over Wi-Fi and a layout at the screen's
-largest have not been tried, and neither has any other model or the DX panel.
+largest have not been tried, and neither has any other model. The DX panel has been tried on one unit (see "The DX panel").
 
 ## Hardware references
 

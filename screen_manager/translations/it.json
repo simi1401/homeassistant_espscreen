@@ -4076,6 +4076,9 @@
         },
         "model_title": "Quale versione hai?",
         "model_lead": "Il {name} esiste in {n} versioni. Si assomigliano, ma ognuna ha bisogno del suo software. Sul retro della scheda c'è scritto quale hai.",
+        "model_lead_board": {
+          "sensecapd1": "Il {name} esiste in {n} versioni con pannelli display diversi. Da fuori sono uguali, ma ognuna ha bisogno del suo software. Non sei sicuro? Inizia con la versione GX. Se poi i colori sono sbagliati o l'immagine sfarfalla, molto probabilmente hai il pannello DX."
+        },
         "choice_lead": "Le schede vendute con questo nome differiscono per un componente. La maggior parte delle persone può lasciare la scelta proposta.",
         "model_usual": "La più venduta. Non sai quale? Scegli questa.",
         "name_title": "Come si chiama questo schermo?",

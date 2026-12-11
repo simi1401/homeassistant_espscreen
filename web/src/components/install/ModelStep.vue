@@ -11,6 +11,14 @@ import Icon from "../ui/Icon.vue";
 
 const install = injectInstaller();
 const lead = computed(() => (install.siblings.length ? familyLead(install.siblings).key : ""));
+// The lead of the question: a family's own words where the translations have them under its lead model
+// (editor.installer.flow.model_lead_board.<key>, as for the SenseCAP Indicator, whose GX and DX panels nothing printed
+// tells apart), else the words every family shares.
+const leadText = computed(() => {
+  const words = { name: install.chosen ? boardTitle(install.chosen) : "", n: install.siblings.length };
+  const own = `editor.installer.flow.model_lead_board.${lead.value}`;
+  return lead.value && te(own) ? t(own, words) : t("editor.installer.flow.model_lead", words);
+});
 // A choice's value as New screen names it: its own words where the translations have them, else the value itself.
 const optionLabel = (key: string, option: string) =>
   te(`editor.installer.choice_option.${key}.${option}`) ? t(`editor.installer.choice_option.${key}.${option}`) : option;
@@ -19,9 +27,7 @@ const optionLabel = (key: string, option: string) =>
 <template>
   <section class="ob-step model" data-step="model">
     <h1>{{ t("editor.installer.flow.model_title") }}</h1>
-    <p class="ob-lead">{{ install.siblings.length > 1
-      ? t("editor.installer.flow.model_lead", { name: install.chosen ? boardTitle(install.chosen) : "", n: install.siblings.length })
-      : t("editor.installer.flow.choice_lead") }}</p>
+    <p class="ob-lead">{{ install.siblings.length > 1 ? leadText : t("editor.installer.flow.choice_lead") }}</p>
 
     <fieldset v-if="install.siblings.length > 1" id="board-model" class="ob-rows">
       <legend class="sr-only">{{ t("editor.installer.model") }}</legend>

@@ -404,7 +404,7 @@
    "inch": 4.0,
    "model": "FNK0104S",
    "name": "Freenove",
-   "order": 27,
+   "order": 28,
    "recommended": false,
    "settings": [],
    "status": "experimental",
@@ -2352,7 +2352,7 @@
    "inch": 7.5,
    "model": "Seeed reTerminal E1001",
    "name": "reTerminal E1001",
-   "order": 26,
+   "order": 27,
    "recommended": false,
    "settings": [
     "tap_sound",
@@ -2502,7 +2502,7 @@
    "inch": 4.0,
    "model": "Seeed reTerminal Sticky",
    "name": "reTerminal Sticky",
-   "order": 25,
+   "order": 26,
    "recommended": false,
    "settings": [
     "wake_when_moved",
@@ -2660,6 +2660,163 @@
     "volume"
    ],
    "status": "stable",
+   "steps": [
+    {
+     "chip": "indicator-rp2040",
+     "id": "buzzer",
+     "kind": "chip_firmware"
+    }
+   ],
+   "touch": "FT6336U"
+  },
+  "chip": "ESP32-S3",
+  "columns": 2,
+  "dimmable": true,
+  "dpi": 172,
+  "esphome": "2026.11.1",
+  "features": [
+   "speaker"
+  ],
+  "firmware": "0.73.0",
+  "fonts": {
+   "headline": 27,
+   "icon": 42,
+   "icon_home": 34,
+   "icon_mini": 26,
+   "label": 18,
+   "setpoint": 65,
+   "sublabel": 16,
+   "sublabel_big": 21,
+   "watch_icon": 18,
+   "watch_value": 38
+  },
+  "height": 480,
+  "hotspot": true,
+  "icon_bpp": 4,
+  "inks": 0,
+  "label_weight": 700,
+  "look": "standard",
+  "max_bar_items": 12,
+  "max_pages": 24,
+  "max_tiles": 128,
+  "modules": [
+   "dock",
+   "vacuum_card",
+   "cover_groups",
+   "clock_faces",
+   "doorbell",
+   "call",
+   "text_card",
+   "light_presets",
+   "todo",
+   "text_edit",
+   "sections",
+   "energy_history"
+  ],
+  "orientations": {
+   "landscape": {
+    "camera": {
+     "full": [
+      480,
+      480
+     ],
+     "thumb": [
+      395,
+      222
+     ]
+    },
+    "columns": 2,
+    "height": 480,
+    "max": [
+     3,
+     5
+    ],
+    "min": [
+     1,
+     1
+    ],
+    "rotation": 0,
+    "rows": 3,
+    "width": 480
+   },
+   "portrait": {
+    "camera": {
+     "full": [
+      480,
+      480
+     ],
+     "thumb": [
+      395,
+      222
+     ]
+    },
+    "columns": 2,
+    "height": 480,
+    "max": [
+     3,
+     5
+    ],
+    "min": [
+     1,
+     1
+    ],
+    "rotation": 0,
+    "rows": 3,
+    "width": 480
+   }
+  },
+  "own_icons": true,
+  "rows": 3,
+  "section": {
+   "band": 41,
+   "ink_top": 4,
+   "line": 21,
+   "title_top": 20
+  },
+  "spacing": {
+   "circle": 55,
+   "gap": 12,
+   "gap_y": 12,
+   "margin": 16,
+   "page_bar": 47,
+   "radius": 22,
+   "tile_pad": 12,
+   "top": 56
+  },
+  "tier": "full",
+  "wide_slots": false,
+  "width": 480
+ },
+ "checkout/sensecapd1dx.yaml": {
+  "alert": {
+   "line": 25,
+   "title_line": 32
+  },
+  "battery": false,
+  "board": "sensecapd1dx",
+  "camera": {
+   "full": [
+    480,
+    480
+   ],
+   "thumb": [
+    395,
+    222
+   ]
+  },
+  "can_standby": true,
+  "catalog": {
+   "calibrate": false,
+   "choices": {},
+   "inch": 4.0,
+   "model": "Indicator D1, D1S, D1L, D1Pro (DX)",
+   "name": "SenseCAP",
+   "order": 25,
+   "recommended": false,
+   "settings": [
+    "volume"
+   ],
+   "status": "experimental",
    "steps": [
     {
      "chip": "indicator-rp2040",
@@ -3166,7 +3323,7 @@
    "inch": 10.1,
    "model": "ESP32-P4-WIFI6-Touch-LCD-10.1",
    "name": "Waveshare",
-   "order": 31,
+   "order": 32,
    "recommended": false,
    "settings": [
     "media_player",
@@ -3349,7 +3506,7 @@
    "inch": 10.1,
    "model": "ESP32-P4-WIFI6-Touch-LCD-10.1 V3",
    "name": "Waveshare",
-   "order": 32,
+   "order": 33,
    "recommended": true,
    "settings": [
     "media_player",
@@ -3777,7 +3934,7 @@
    "inch": 4.3,
    "model": "ESP32-S3-Touch-LCD-4.3C",
    "name": "Waveshare",
-   "order": 33,
+   "order": 34,
    "recommended": false,
    "settings": [],
    "status": "experimental",
@@ -4864,7 +5021,7 @@
    "inch": 7.0,
    "model": "ESP32-P4-WIFI6-Touch-LCD-7",
    "name": "Waveshare",
-   "order": 30,
+   "order": 31,
    "recommended": false,
    "settings": [
     "media_player",
@@ -5047,7 +5204,7 @@
    "inch": 7.0,
    "model": "ESP32-P4-WIFI6-Touch-LCD-7B",
    "name": "Waveshare",
-   "order": 29,
+   "order": 30,
    "recommended": false,
    "settings": [
     "media_player",
@@ -5208,7 +5365,7 @@
    "inch": 3.5,
    "model": "WT32-SC01 Plus",
    "name": "WT32",
-   "order": 28,
+   "order": 29,
    "recommended": false,
    "settings": [],
    "status": "experimental",
@@ -5735,7 +5892,7 @@
    "inch": 4.0,
    "model": "FNK0104S",
    "name": "Freenove",
-   "order": 27,
+   "order": 28,
    "recommended": false,
    "settings": [],
    "status": "experimental",
@@ -7881,7 +8038,7 @@
    "inch": 4.0,
    "model": "FNK0104S",
    "name": "Freenove",
-   "order": 27,
+   "order": 28,
    "recommended": false,
    "settings": [],
    "status": "experimental",
@@ -9829,7 +9986,7 @@
    "inch": 7.5,
    "model": "Seeed reTerminal E1001",
    "name": "reTerminal E1001",
-   "order": 26,
+   "order": 27,
    "recommended": false,
    "settings": [
     "tap_sound",
@@ -9979,7 +10136,7 @@
    "inch": 4.0,
    "model": "Seeed reTerminal Sticky",
    "name": "reTerminal Sticky",
-   "order": 25,
+   "order": 26,
    "recommended": false,
    "settings": [
     "wake_when_moved",
@@ -10137,6 +10294,163 @@
     "volume"
    ],
    "status": "stable",
+   "steps": [
+    {
+     "chip": "indicator-rp2040",
+     "id": "buzzer",
+     "kind": "chip_firmware"
+    }
+   ],
+   "touch": "FT6336U"
+  },
+  "chip": "ESP32-S3",
+  "columns": 2,
+  "dimmable": true,
+  "dpi": 172,
+  "esphome": "2026.11.1",
+  "features": [
+   "speaker"
+  ],
+  "firmware": "0.73.0",
+  "fonts": {
+   "headline": 27,
+   "icon": 42,
+   "icon_home": 34,
+   "icon_mini": 26,
+   "label": 18,
+   "setpoint": 65,
+   "sublabel": 16,
+   "sublabel_big": 21,
+   "watch_icon": 18,
+   "watch_value": 38
+  },
+  "height": 480,
+  "hotspot": true,
+  "icon_bpp": 4,
+  "inks": 0,
+  "label_weight": 700,
+  "look": "standard",
+  "max_bar_items": 12,
+  "max_pages": 24,
+  "max_tiles": 128,
+  "modules": [
+   "dock",
+   "vacuum_card",
+   "cover_groups",
+   "clock_faces",
+   "doorbell",
+   "call",
+   "text_card",
+   "light_presets",
+   "todo",
+   "text_edit",
+   "sections",
+   "energy_history"
+  ],
+  "orientations": {
+   "landscape": {
+    "camera": {
+     "full": [
+      480,
+      480
+     ],
+     "thumb": [
+      395,
+      222
+     ]
+    },
+    "columns": 2,
+    "height": 480,
+    "max": [
+     3,
+     5
+    ],
+    "min": [
+     1,
+     1
+    ],
+    "rotation": 0,
+    "rows": 3,
+    "width": 480
+   },
+   "portrait": {
+    "camera": {
+     "full": [
+      480,
+      480
+     ],
+     "thumb": [
+      395,
+      222
+     ]
+    },
+    "columns": 2,
+    "height": 480,
+    "max": [
+     3,
+     5
+    ],
+    "min": [
+     1,
+     1
+    ],
+    "rotation": 0,
+    "rows": 3,
+    "width": 480
+   }
+  },
+  "own_icons": true,
+  "rows": 3,
+  "section": {
+   "band": 41,
+   "ink_top": 4,
+   "line": 21,
+   "title_top": 20
+  },
+  "spacing": {
+   "circle": 55,
+   "gap": 12,
+   "gap_y": 12,
+   "margin": 16,
+   "page_bar": 47,
+   "radius": 22,
+   "tile_pad": 12,
+   "top": 56
+  },
+  "tier": "full",
+  "wide_slots": false,
+  "width": 480
+ },
+ "packages/sensecapd1dx.yaml": {
+  "alert": {
+   "line": 25,
+   "title_line": 32
+  },
+  "battery": false,
+  "board": "sensecapd1dx",
+  "camera": {
+   "full": [
+    480,
+    480
+   ],
+   "thumb": [
+    395,
+    222
+   ]
+  },
+  "can_standby": true,
+  "catalog": {
+   "calibrate": false,
+   "choices": {},
+   "inch": 4.0,
+   "model": "Indicator D1, D1S, D1L, D1Pro (DX)",
+   "name": "SenseCAP",
+   "order": 25,
+   "recommended": false,
+   "settings": [
+    "volume"
+   ],
+   "status": "experimental",
    "steps": [
     {
      "chip": "indicator-rp2040",
@@ -10643,7 +10957,7 @@
    "inch": 10.1,
    "model": "ESP32-P4-WIFI6-Touch-LCD-10.1",
    "name": "Waveshare",
-   "order": 31,
+   "order": 32,
    "recommended": false,
    "settings": [
     "media_player",
@@ -10826,7 +11140,7 @@
    "inch": 10.1,
    "model": "ESP32-P4-WIFI6-Touch-LCD-10.1 V3",
    "name": "Waveshare",
-   "order": 32,
+   "order": 33,
    "recommended": true,
    "settings": [
     "media_player",
@@ -11254,7 +11568,7 @@
    "inch": 4.3,
    "model": "ESP32-S3-Touch-LCD-4.3C",
    "name": "Waveshare",
-   "order": 33,
+   "order": 34,
    "recommended": false,
    "settings": [],
    "status": "experimental",
@@ -12341,7 +12655,7 @@
    "inch": 7.0,
    "model": "ESP32-P4-WIFI6-Touch-LCD-7",
    "name": "Waveshare",
-   "order": 30,
+   "order": 31,
    "recommended": false,
    "settings": [
     "media_player",
@@ -12524,7 +12838,7 @@
    "inch": 7.0,
    "model": "ESP32-P4-WIFI6-Touch-LCD-7B",
    "name": "Waveshare",
-   "order": 29,
+   "order": 30,
    "recommended": false,
    "settings": [
     "media_player",
@@ -12685,7 +12999,7 @@
    "inch": 3.5,
    "model": "WT32-SC01 Plus",
    "name": "WT32",
-   "order": 28,
+   "order": 29,
    "recommended": false,
    "settings": [],
    "status": "experimental",
@@ -13014,7 +13328,7 @@
    "inch": 7.5,
    "model": "Seeed reTerminal E1001",
    "name": "reTerminal E1001",
-   "order": 26,
+   "order": 27,
    "recommended": false,
    "settings": [
     "tap_sound",
@@ -13164,7 +13478,7 @@
    "inch": 4.0,
    "model": "Seeed reTerminal Sticky",
    "name": "reTerminal Sticky",
-   "order": 25,
+   "order": 26,
    "recommended": false,
    "settings": [
     "wake_when_moved",
@@ -13322,6 +13636,163 @@
     "volume"
    ],
    "status": "stable",
+   "steps": [
+    {
+     "chip": "indicator-rp2040",
+     "id": "buzzer",
+     "kind": "chip_firmware"
+    }
+   ],
+   "touch": "FT6336U"
+  },
+  "chip": "ESP32-S3",
+  "columns": 2,
+  "dimmable": true,
+  "dpi": 172,
+  "esphome": "2026.11.1",
+  "features": [
+   "speaker"
+  ],
+  "firmware": "0.73.0",
+  "fonts": {
+   "headline": 27,
+   "icon": 42,
+   "icon_home": 34,
+   "icon_mini": 26,
+   "label": 18,
+   "setpoint": 65,
+   "sublabel": 16,
+   "sublabel_big": 21,
+   "watch_icon": 18,
+   "watch_value": 38
+  },
+  "height": 480,
+  "hotspot": true,
+  "icon_bpp": 4,
+  "inks": 0,
+  "label_weight": 700,
+  "look": "standard",
+  "max_bar_items": 12,
+  "max_pages": 24,
+  "max_tiles": 128,
+  "modules": [
+   "dock",
+   "vacuum_card",
+   "cover_groups",
+   "clock_faces",
+   "doorbell",
+   "call",
+   "text_card",
+   "light_presets",
+   "todo",
+   "text_edit",
+   "sections",
+   "energy_history"
+  ],
+  "orientations": {
+   "landscape": {
+    "camera": {
+     "full": [
+      480,
+      480
+     ],
+     "thumb": [
+      395,
+      222
+     ]
+    },
+    "columns": 2,
+    "height": 480,
+    "max": [
+     3,
+     5
+    ],
+    "min": [
+     1,
+     1
+    ],
+    "rotation": 0,
+    "rows": 3,
+    "width": 480
+   },
+   "portrait": {
+    "camera": {
+     "full": [
+      480,
+      480
+     ],
+     "thumb": [
+      395,
+      222
+     ]
+    },
+    "columns": 2,
+    "height": 480,
+    "max": [
+     3,
+     5
+    ],
+    "min": [
+     1,
+     1
+    ],
+    "rotation": 0,
+    "rows": 3,
+    "width": 480
+   }
+  },
+  "own_icons": true,
+  "rows": 3,
+  "section": {
+   "band": 41,
+   "ink_top": 4,
+   "line": 21,
+   "title_top": 20
+  },
+  "spacing": {
+   "circle": 55,
+   "gap": 12,
+   "gap_y": 12,
+   "margin": 16,
+   "page_bar": 47,
+   "radius": 22,
+   "tile_pad": 12,
+   "top": 56
+  },
+  "tier": "full",
+  "wide_slots": false,
+  "width": 480
+ },
+ "sensecapd1dx": {
+  "alert": {
+   "line": 25,
+   "title_line": 32
+  },
+  "battery": false,
+  "board": "sensecapd1dx",
+  "camera": {
+   "full": [
+    480,
+    480
+   ],
+   "thumb": [
+    395,
+    222
+   ]
+  },
+  "can_standby": true,
+  "catalog": {
+   "calibrate": false,
+   "choices": {},
+   "inch": 4.0,
+   "model": "Indicator D1, D1S, D1L, D1Pro (DX)",
+   "name": "SenseCAP",
+   "order": 25,
+   "recommended": false,
+   "settings": [
+    "volume"
+   ],
+   "status": "experimental",
    "steps": [
     {
      "chip": "indicator-rp2040",
@@ -13828,7 +14299,7 @@
    "inch": 10.1,
    "model": "ESP32-P4-WIFI6-Touch-LCD-10.1",
    "name": "Waveshare",
-   "order": 31,
+   "order": 32,
    "recommended": false,
    "settings": [
     "media_player",
@@ -14011,7 +14482,7 @@
    "inch": 10.1,
    "model": "ESP32-P4-WIFI6-Touch-LCD-10.1 V3",
    "name": "Waveshare",
-   "order": 32,
+   "order": 33,
    "recommended": true,
    "settings": [
     "media_player",
@@ -14439,7 +14910,7 @@
    "inch": 4.3,
    "model": "ESP32-S3-Touch-LCD-4.3C",
    "name": "Waveshare",
-   "order": 33,
+   "order": 34,
    "recommended": false,
    "settings": [],
    "status": "experimental",
@@ -15526,7 +15997,7 @@
    "inch": 7.0,
    "model": "ESP32-P4-WIFI6-Touch-LCD-7",
    "name": "Waveshare",
-   "order": 30,
+   "order": 31,
    "recommended": false,
    "settings": [
     "media_player",
@@ -15709,7 +16180,7 @@
    "inch": 7.0,
    "model": "ESP32-P4-WIFI6-Touch-LCD-7B",
    "name": "Waveshare",
-   "order": 29,
+   "order": 30,
    "recommended": false,
    "settings": [
     "media_player",
@@ -15870,7 +16341,7 @@
    "inch": 3.5,
    "model": "WT32-SC01 Plus",
    "name": "WT32",
-   "order": 28,
+   "order": 29,
    "recommended": false,
    "settings": [],
    "status": "experimental",
